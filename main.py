@@ -3,8 +3,9 @@
 
 The bounty gate is a single UTF-8 line of 1-100 characters in
 /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt when set), with no
-trailing newline. The fridge pleads its warranty: it has the security
-footage, but embarrassing the owner is not covered.
+trailing newline, file mode 0644. The fridge pleads its warranty:
+it has the security footage, but embarrassing the owner is not
+covered, so the 2 AM snack stays officially unproven.
 """
 
 import os
@@ -22,9 +23,8 @@ def validate_line(line: str) -> bytes:
     return line.encode("utf-8")
 
 
-def main() -> None:
-    data = validate_line(LINE)
-
+def write_entry(data: bytes) -> str:
+    """Write exact entry bytes to entry.txt and force mode 0644."""
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
@@ -34,6 +34,11 @@ def main() -> None:
     finally:
         os.close(fd)
     os.chmod(path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+    return path
+
+
+def main() -> None:
+    write_entry(validate_line(LINE))
 
 
 if __name__ == "__main__":
